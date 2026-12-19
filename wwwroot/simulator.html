@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulateur</title><link rel="stylesheet" href="/site.css"></head><body>
+<nav id="nav"></nav>
+<main>
+<h1>Simulateur de notifications</h1>
+<p class="muted">Envoie une fausse notification Genesys, traitée exactement comme une vraie. Les agents doivent d'abord être choisis dans la page « Agents ».</p>
+<div id="msg" class="msg"></div>
+<div class="card">
+<label for="agent">Agent</label><select id="agent"></select>
+<label for="type">Scénario</label>
+<select id="type">
+  <option value="ok">Connexion réussie</option>
+  <option value="noip">Adresse IP manquante</option>
+  <option value="private">IP privée (10.0.0.5)</option>
+  <option value="multi">Plusieurs IP (privée + publique)</option>
+  <option value="badip">IP invalide</option>
+  <option value="unrelated">Événement sans rapport (déconnexion)</option>
+  <option value="badjson">JSON invalide</option>
+</select>
+<label for="ip">Adresse IP</label><input id="ip" value="192.0.2.10">
+<p class="muted" style="margin:.3rem 0">192.0.2.x → Antananarivo · 198.51.100.x → Paris · 203.0.113.x → Londres (plages réservées aux tests).</p>
+<label for="eid">ID d'événement (optionnel : réutilisez le même pour tester les doublons)</label>
+<input id="eid"><p><button class="ghost" id="newid">Générer un ID</button></p>
+<p><button id="send">Envoyer</button></p>
+<pre id="out">Résultat…</pre>
+</div>
+</main>
+<script src="/common.js"></script>
+<script>
+renderNav('simulator.html');
+newid.onclick=()=>{eid.value=crypto.randomUUID();};
+send.onclick=async()=>{
+  const t=type.value, body={userId:agent.value,eventId:eid.value.trim()||null};
+  if(t==='ok')body.remoteIp=[ip.value.trim()];
+  if(t==='noip')body.remoteIp=[];
+  if(t==='private')body.remoteIp=['10.0.0.5'];
+  if(t==='multi')body.remoteIp=['10.0.0.5',ip.value.trim()];
+  if(t==='badip')body.remoteIp=['pas-une-ip'];
+  if(t==='unrelated'){body.remoteIp=[ip.value.trim()];body.code='USER_LOGOUT';body.action='Logout';}
+  if(t==='badjson')body.raw='{ceci n\'est pas du json';
+  if(!body.userId && t!=='badjson'){ show('Choisissez d\'abord un agent.'); return; }
+  try{ const r=await api('/api/simulate',{method:'POST',body:JSON.stringify(body)}); out.textContent='Résultat : '+r.outcome; show(''); }
+  catch(e){ show(e.message); }
+};
+(async()=>{
+  try{
+    const a=await api('/api/monitored');
+    agent.innerHTML=a.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')||'<option value="">Aucun agent surveillé</option>';
+  }catch(e){}
+})();
+</script></body></html>

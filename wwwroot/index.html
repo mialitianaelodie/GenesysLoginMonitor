@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tableau de bord</title><link rel="stylesheet" href="/site.css"></head><body>
+<nav id="nav"></nav>
+<main>
+<h1>Dernière connexion connue des agents</h1>
+<div id="msg" class="msg"></div>
+<div class="stats">
+  <div class="stat"><b id="total">0</b><span>Agents surveillés</span></div>
+  <div class="stat"><b id="located">0</b><span>Avec une localisation détectée</span></div>
+  <div class="stat"><span>Service de notifications</span><br><span id="status" class="badge">…</span></div>
+</div>
+<div class="wrap"><table><thead><tr><th>Agent</th><th>Email</th><th>Dernière IP</th><th>Pays</th><th>Ville</th><th>Dernière connexion</th></tr></thead>
+<tbody id="rows"></tbody></table></div>
+<p class="muted">Localisation approximative : elle peut correspondre à un VPN, un proxy ou un fournisseur d'accès.</p>
+</main>
+<script src="/common.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@microsoft/signalr@8.0.7/dist/browser/signalr.min.js"></script>
+<script>
+renderNav('index.html');
+function setStatus(s){
+  const el=document.getElementById('status'); el.textContent=s;
+  el.className='badge '+(s==='Connecté'?'ok':(s.startsWith('Non configuré')?'':'warn'));
+}
+async function load(flashId){
+  try{
+    const rows=await api('/api/monitored');
+    total.textContent=rows.length;
+    located.textContent=rows.filter(r=>r.country).length;
+    document.getElementById('rows').innerHTML = rows.map(r=>`<tr class="${r.id===flashId?'flash':''}">
+      <td>${esc(r.name)}</td><td>${esc(r.email)}</td><td class="mono">${esc(r.ip)||'—'}</td>
+      <td>${esc(r.country)||'<span class="muted">Inconnue</span>'}</td><td>${esc(r.city)||'<span class="muted">Inconnue</span>'}</td>
+      <td>${fmt(r.lastLogin)}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">Aucun agent surveillé. Choisissez-en dans la page « Agents ».</td></tr>';
+    show('');
+  }catch(e){ show(e.message); }
+}
+(async()=>{
+  await load();
+  try{ setStatus((await api('/api/status')).status); }catch(e){}
+  // Temps réel : le tableau se met à jour sans recharger la page.
+  const hub=new signalR.HubConnectionBuilder().withUrl('/hub').withAutomaticReconnect().build();
+  hub.on('authEvent', e=>load(e.agentId));
+  hub.on('status', setStatus);
+  try{ await hub.start(); }catch(e){ show('Connexion temps réel impossible : actualisez la page.'); }
+})();
+</script></body></html>

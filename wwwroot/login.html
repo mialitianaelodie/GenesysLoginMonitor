@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connexion</title><link rel="stylesheet" href="/site.css"></head><body>
+<main><div class="card"><h1>Connexion administrateur</h1>
+<div id="msg" class="msg"></div>
+<label for="u">Identifiant</label><input id="u" autocomplete="username">
+<label for="p">Mot de passe</label><input id="p" type="password" autocomplete="current-password">
+<p><button id="go">Se connecter</button></p></div></main>
+<script src="/common.js"></script>
+<script>
+async function login(){
+  show('');
+  const r = await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u.value,password:p.value})});
+  if (r.ok) location.href='/index.html';
+  else if (r.status===401) show('Identifiant ou mot de passe incorrect.');
+  else show('Erreur du serveur : compte administrateur non configuré ?');
+}
+go.onclick=login; p.onkeydown=e=>{if(e.key==='Enter')login();};
+</script></body></html>
