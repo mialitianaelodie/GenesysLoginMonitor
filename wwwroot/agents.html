@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agents</title><link rel="stylesheet" href="/site.css"></head><body>
+<nav id="nav"></nav>
+<main>
+<h1>Choisir les agents à surveiller</h1>
+<div id="msg" class="msg"></div>
+<div class="row"><input id="q" placeholder="Rechercher par nom ou email" style="min-width:16rem">
+<button id="search">Rechercher</button><span class="muted" id="count"></span></div>
+<div class="wrap"><table><thead><tr><th style="width:3rem"></th><th>Nom</th><th>Email</th><th>ID</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="row" style="margin-top:1rem"><button class="ghost" id="prev">← Précédent</button><span id="pg"></span><button class="ghost" id="next">Suivant →</button>
+<span style="margin-left:auto"><b id="sel">0</b> sélectionné(s) <button id="save">Enregistrer</button></span></div>
+</main>
+<script src="/common.js"></script>
+<script>
+renderNav('agents.html');
+let page=1,size=15,total=0,term='';
+const selected=new Map(), current=new Map();
+async function load(){
+  try{
+    const d=await api(`/api/users?search=${encodeURIComponent(term)}&page=${page}&pageSize=${size}`);
+    total=d.total; current.clear(); d.items.forEach(u=>current.set(u.id,u));
+    rows.innerHTML=d.items.map(u=>`<tr><td><input type="checkbox" data-id="${esc(u.id)}" ${selected.has(u.id)?'checked':''}></td>
+      <td>${esc(u.name)}</td><td>${esc(u.email)}</td><td class="mono">${esc(u.id)}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">Aucun résultat</td></tr>';
+    const pages=Math.max(1,Math.ceil(total/size));
+    pg.textContent=`Page ${page} / ${pages}`; count.textContent=`${total} utilisateur(s)`;
+    prev.disabled=page<=1; next.disabled=page>=pages; show('');
+  }catch(e){ show(e.message); }
+}
+function upd(){ sel.textContent=selected.size; }
+rows.onchange=e=>{ const id=e.target.dataset.id; if(!id)return; e.target.checked?selected.set(id,current.get(id)):selected.delete(id); upd(); };
+search.onclick=()=>{term=q.value.trim();page=1;load();}; q.onkeydown=e=>{if(e.key==='Enter')search.onclick();};
+prev.onclick=()=>{page--;load();}; next.onclick=()=>{page++;load();};
+save.onclick=async()=>{
+  try{
+    const r=await api('/api/monitored',{method:'PUT',body:JSON.stringify([...selected.values()])});
+    show(`Enregistré : ${r.count} agent(s) surveillé(s).`+(r.subscriptionError?' '+r.subscriptionError:''), r.subscriptionError?'err':'good');
+  }catch(e){ show(e.message); }
+};
+(async()=>{ try{ (await api('/api/monitored')).forEach(a=>selected.set(a.id,{id:a.id,name:a.name,email:a.email})); upd(); }catch(e){} load(); })();
+</script></body></html>

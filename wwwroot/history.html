@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Historique</title><link rel="stylesheet" href="/site.css"></head><body>
+<nav id="nav"></nav>
+<main>
+<h1>Historique des connexions</h1>
+<div id="msg" class="msg"></div>
+<div class="row">
+  <select id="agent"><option value="">Tous les agents</option></select>
+  <input id="fname" placeholder="Nom de l'agent">
+  <input id="country" placeholder="Pays">
+  <label style="margin:0;font-weight:400">Du <input id="from" type="date"></label>
+  <label style="margin:0;font-weight:400">au <input id="to" type="date"></label>
+  <button id="go">Filtrer</button><button class="ghost" id="reset">Réinitialiser</button>
+</div>
+<div class="wrap"><table><thead><tr><th>Date</th><th>Agent</th><th>Email</th><th>IP</th><th>Pays</th><th>Région</th><th>Ville</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="muted" id="info"></p>
+</main>
+<script src="/common.js"></script>
+<script>
+renderNav('history.html');
+async function load(){
+  const p=new URLSearchParams();
+  if(agent.value)p.set('agentId',agent.value); if(fname.value.trim())p.set('agentName',fname.value.trim());
+  if(country.value.trim())p.set('country',country.value.trim()); if(from.value)p.set('from',from.value); if(to.value)p.set('to',to.value);
+  try{
+    const d=await api('/api/history?'+p);
+    rows.innerHTML=d.map(r=>`<tr><td>${fmt(r.loginDateTime)}</td><td>${esc(r.agentName)}</td><td>${esc(r.email)}</td>
+      <td class="mono">${esc(r.ipAddress)||'—'}</td><td>${esc(r.country)||'—'}</td><td>${esc(r.region)||'—'}</td><td>${esc(r.city)||'—'}</td></tr>`).join('')
+      ||'<tr><td colspan="7" class="muted">Aucune connexion trouvée.</td></tr>';
+    info.textContent=d.length+' résultat(s), du plus récent au plus ancien.'; show('');
+  }catch(e){ show(e.message); }
+}
+go.onclick=load;
+reset.onclick=()=>{agent.value='';fname.value='';country.value='';from.value='';to.value='';load();};
+(async()=>{
+  try{ (await api('/api/monitored')).forEach(a=>agent.insertAdjacentHTML('beforeend',`<option value="${esc(a.id)}">${esc(a.name)}</option>`)); }catch(e){}
+  load();
+})();
+</script></body></html>
