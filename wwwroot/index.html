@@ -11,7 +11,6 @@
 </div>
 <div class="wrap"><table><thead><tr><th>Agent</th><th>Email</th><th>Dernière IP</th><th>Pays</th><th>Ville</th><th>Dernière connexion</th></tr></thead>
 <tbody id="rows"></tbody></table></div>
-<p class="muted">Localisation approximative : elle peut correspondre à un VPN, un proxy ou un fournisseur d'accès.</p>
 </main>
 <script src="/common.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@microsoft/signalr@8.0.7/dist/browser/signalr.min.js"></script>
@@ -19,7 +18,8 @@
 renderNav('index.html');
 function setStatus(s){
   const el=document.getElementById('status'); el.textContent=s;
-  el.className='badge '+(s==='Connecté'?'ok':(s.startsWith('Non configuré')?'':'warn'));
+  const cls = s==='Connecté' ? 'ok' : (s==='Non connecté' ? 'bad' : 'warn');
+  el.className='badge '+cls;
 }
 async function load(flashId){
   try{

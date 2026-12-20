@@ -3,8 +3,8 @@ namespace GenesysLoginMonitor.Models;
 // Une connexion réussie d'un agent (une ligne d'historique).
 public class AuthEvent
 {
-    public int Id { get; set; }                 // clé interne
-    public string EventId { get; set; } = "";   // identifiant unique de l'événement Genesys
+    public int Id { get; set; }                 
+    public string EventId { get; set; } = "";   
     public string AgentId { get; set; } = "";
     public string AgentName { get; set; } = "";
     public string Email { get; set; } = "";
