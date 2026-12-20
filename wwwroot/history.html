@@ -27,7 +27,7 @@ async function load(){
     rows.innerHTML=d.map(r=>`<tr><td>${fmt(r.loginDateTime)}</td><td>${esc(r.agentName)}</td><td>${esc(r.email)}</td>
       <td class="mono">${esc(r.ipAddress)||'—'}</td><td>${esc(r.country)||'—'}</td><td>${esc(r.region)||'—'}</td><td>${esc(r.city)||'—'}</td></tr>`).join('')
       ||'<tr><td colspan="7" class="muted">Aucune connexion trouvée.</td></tr>';
-    info.textContent=d.length+' résultat(s), du plus récent au plus ancien.'; show('');
+    info.textContent=d.length+' résultat(s)'; show('');
   }catch(e){ show(e.message); }
 }
 go.onclick=load;

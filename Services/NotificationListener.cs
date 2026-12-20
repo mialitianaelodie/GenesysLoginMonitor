@@ -32,7 +32,7 @@ public class NotificationListener : BackgroundService
         {
             if (!_opt.IsConfigured)
             {
-                _state.Set("Non configuré (mode simulation)");
+                _state.Set("Non connécté");
                 try { await Task.Delay(TimeSpan.FromSeconds(10), ct); } catch (OperationCanceledException) { break; }
                 continue;
             }

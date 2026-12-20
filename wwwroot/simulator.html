@@ -1,9 +1,7 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Simulateur</title><link rel="stylesheet" href="/site.css"></head><body>
 <nav id="nav"></nav>
-<main>
-<h1>Simulateur de notifications</h1>
-<p class="muted">Envoie une fausse notification Genesys, traitée exactement comme une vraie. Les agents doivent d'abord être choisis dans la page « Agents ».</p>
+<main class="narrow"><h1>Simulateur de notifications</h1>
 <div id="msg" class="msg"></div>
 <div class="card">
 <label for="agent">Agent</label><select id="agent"></select>
@@ -18,8 +16,7 @@
   <option value="badjson">JSON invalide</option>
 </select>
 <label for="ip">Adresse IP</label><input id="ip" value="192.0.2.10">
-<p class="muted" style="margin:.3rem 0">192.0.2.x → Antananarivo · 198.51.100.x → Paris · 203.0.113.x → Londres (plages réservées aux tests).</p>
-<label for="eid">ID d'événement (optionnel : réutilisez le même pour tester les doublons)</label>
+<label for="eid">ID d'événement</label>
 <input id="eid"><p><button class="ghost" id="newid">Générer un ID</button></p>
 <p><button id="send">Envoyer</button></p>
 <pre id="out">Résultat…</pre>
